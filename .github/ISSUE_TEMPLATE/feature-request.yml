@@ -1,0 +1,12 @@
+name: Feature request
+description: Suggest a new template, prompt, or example
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: need
+    attributes: {label: What do you need and why?}
+    validations: {required: true}
+  - type: textarea
+    id: example
+    attributes: {label: Example use case}

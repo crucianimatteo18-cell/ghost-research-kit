@@ -1,0 +1,17 @@
+name: Correction
+description: Report a wrong or misleading claim
+title: "[Correction] "
+labels: ["correction"]
+body:
+  - type: input
+    id: file
+    attributes: {label: File, placeholder: "templates/research-dossier.md"}
+    validations: {required: true}
+  - type: textarea
+    id: claim
+    attributes: {label: Claim to correct}
+    validations: {required: true}
+  - type: textarea
+    id: source
+    attributes: {label: Source proving the correction}
+    validations: {required: true}

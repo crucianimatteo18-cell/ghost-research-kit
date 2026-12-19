@@ -1,0 +1,17 @@
+name: Example request
+description: Request a new worked example
+title: '[Example] '
+labels: [example]
+body:
+  - type: textarea
+    id: topic
+    attributes:
+      label: Topic
+      description: What example would help you?
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Known sources
+      description: Links or books you already have

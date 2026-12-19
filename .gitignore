@@ -1,0 +1,9 @@
+# OS & mobile editor artifacts
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+*~
+
+# Local drafts (remove if you intentionally share drafts)
+drafts/local-*
