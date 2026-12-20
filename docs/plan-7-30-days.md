@@ -1,27 +1,35 @@
-# Plan: 7 and 30 Days
+# Plan: 7 and 30 days (updated 2026-12-20)
+
+## Already done
+- Public repository: https://github.com/crucianimatteo18-cell/ghost-research-kit
+  (created 2026-12-19; v3 uploaded, commit b3cf09c; issue #1 opened by owner)
+- Verified 2026-12-20: 0 stars, 0 forks, 0 pull requests, 1 open self-issue.
+  No external activity yet. Installs/downloads cannot be detected for a
+  documentation repository and are not claimed.
 
 ## By Monday 2026-12-21
-1. Create public repository matteo-research-kit on GitHub.
-2. Select it for Muse GitHub App access.
-3. Upload this exact file set. Add description and topics:
-   research, presentations, students, templates, verification, markdown, education.
-4. Open 3 real issues: visual examples, Italian templates, first release.
-5. Create release v0.1.0 with honest notes.
-6. Decide on application with full knowledge of eligibility thresholds.
-   Do not submit duplicate applications. Anthropic contacts only approved applicants.
+1. Decide on the Claude for Open Source application knowing the honest odds:
+   the terms require a GitHub account at least two years old and a Maintainer
+   threshold or real ecosystem dependence. None is met yet.
+2. If applying anyway, use docs/application-final-v4.md, submit once only
+   (duplicates are disregarded), and expect contact only if approved.
+3. Publish release v0.1.0 with honest notes; push v4 improvements.
 
 ## 7 days
-- One useful commit per day: example, correction, template improvement. No padding.
-- Share with real student/community channels, ask for feedback, fix what breaks.
+- One useful change per day: example, correction, template improvement.
+  No padding, no trivial/automated activity (the terms discount it).
 - Add screenshots of phone-readable slides.
+- Share with real student/community channels, ask for feedback, fix breaks.
 - Contribute one small, real fix to another open-source repo.
 
 ## 30 days
-- Weekly release notes, two new worked examples, Italian core templates.
-- Aim for first genuine external issue, fork, or contribution. Never buy or fake engagement.
+- Weekly release notes, two new worked examples, more Italian templates.
+- Tests for tools/check_kit.py; first genuine external issue or contribution.
+- Never buy or fake engagement: inflated metrics mean disqualification.
 - Keep public activity inside every 90-day window.
 - Re-check eligibility honestly before any future application.
 
-## Long term truth
-GitHub account age requirement is two years. A new account cannot meet it by Monday.
-Real path: build useful open source, contribute to others, grow over time.
+## Long-term truth
+The two-year GitHub account rule cannot be met by Monday. The real path:
+build useful open source, contribute to others, grow real users over time,
+and re-apply only when a threshold is genuinely met or the account qualifies.

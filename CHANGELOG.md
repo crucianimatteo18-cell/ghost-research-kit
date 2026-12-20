@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- Added Italian quick-start guide docs/guida-rapida-italiano.md, linked from README
+- v4: renamed to ghost-research-kit to match the public repository
+- Added tools/check_kit.py (stdlib-only link/label checker, tested)
+- Added Italian dossier template templates/it/dossier-ricerca.md
+- Updated application texts with dated, verified metrics (0 stars/forks)
 - Expanded README with table of contents and file map
 - Added roadmap, security policy, support guide
 - Added GitHub issue and pull request templates

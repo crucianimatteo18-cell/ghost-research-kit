@@ -1,4 +1,4 @@
-# Ghost Research Kit
+# Matteo Research Kit
 
 > Free, honest research and presentation toolkit for students — phone-first, PC-friendly, no paywalls, no invented data.
 
@@ -15,7 +15,7 @@
 **Start in 2 minutes:** pick a template → log sources → label every claim → run the delivery checklist.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Status: Active](https://img.shields.io/badge/Status-Active-blue.svg)](#principles)
+[![Status: New](https://img.shields.io/badge/Status-New%20project-orange.svg)](#honest-status)
 [![Cost: Free](https://img.shields.io/badge/Cost-100%25%20Free-brightgreen.svg)](#principles)
 
 Free, honest research templates, verification prompts, and slide workflows for students and creators—built to work on **Android phones and PCs** without credit systems or paywalls.
@@ -47,6 +47,7 @@ It grew out of real study and storytelling projects covering military history, f
 | `examples/` | Complete sample lore/military-style battle analysis |
 | `checklists/` | Pre-delivery quality check for contrast, font size, visuals, and labels |
 | `docs/` | No-terminal upload guide (mobile & PC) and open-source grant application drafts |
+| `tools/` | `check_kit.py` — stdlib-only checker for links, required files, claim labels |
 
 ## Principles
 
@@ -88,6 +89,8 @@ Released under the [MIT License](LICENSE).
 | Verification prompt | `prompts/verification-audit-prompt.md` |
 | Presentation prompt | `prompts/phone-presentation-prompt.md` |
 | Final check | `checklists/delivery-checklist.md` |
+| Guida rapida in italiano | `docs/guida-rapida-italiano.md` |
+| Dossier di ricerca (italiano) | `templates/it/dossier-ricerca.md` |
 
 ## Examples
 - [Battle of Hogwarts lore dossier](examples/battle-of-hogwarts-lore-dossier.md)
@@ -95,5 +98,12 @@ Released under the [MIT License](LICENSE).
 - [School research dossier](examples/school-research-dossier.md)
 
 ## Honest status
-New project, built in public. No invented downloads, stars, users, or impact claims.
-Usefulness first: clear templates, worked examples, and a strict no-fabrication rule.
+New project, published 2026-12-19, built in public. No invented downloads,
+stars, users, or impact claims. Usefulness first: clear templates, worked
+examples, a runnable checker, and a strict no-fabrication rule.
+
+Check the kit yourself (Python 3, no installs):
+
+```bash
+python3 tools/check_kit.py
+```
