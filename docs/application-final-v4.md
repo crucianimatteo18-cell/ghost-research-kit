@@ -1,4 +1,4 @@
-# Claude for Open Source — final honest application texts (v4, 2026-12-20)
+# Claude for Open Source — final honest application texts (v4, updated 2026-12-20)
 
 Repository: https://github.com/crucianimatteo18-cell/ghost-research-kit
 Official pages checked 2026-12-20:
@@ -23,7 +23,7 @@ phones and PCs without paid software or AI credit limits. It ships research
 dossier, source tracker, slide outline, operational brief and CV templates
 (including an Italian dossier template and Italian quick-start guide), deep-research, verification and
 phone-presentation prompts, four worked examples, a delivery checklist, and
-a stdlib-only Python checker that validates internal links and claim labels.
+a stdlib-only Python checker (with unit tests) that validates internal links and claim labels.
 Every claim in the kit is labelled CONFIRMED, ESTIMATE, or NOT DECLARED, and
 the project has a strict no-fabrication policy. I am fully transparent about
 reach: the repository was published on 2026-12-19 and currently has no stars,

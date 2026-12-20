@@ -1,4 +1,4 @@
-# Contributing to matteo-research-kit
+# Contributing to ghost-research-kit
 
 Thank you for helping keep this toolkit practical and honest.
 

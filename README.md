@@ -1,4 +1,4 @@
-# Matteo Research Kit
+# Ghost Research Kit
 
 > Free, honest research and presentation toolkit for students — phone-first, PC-friendly, no paywalls, no invented data.
 
@@ -96,6 +96,7 @@ Released under the [MIT License](LICENSE).
 - [Battle of Hogwarts lore dossier](examples/battle-of-hogwarts-lore-dossier.md)
 - [Metro D6 battle dossier](examples/metro-d6-battle-dossier.md)
 - [School research dossier](examples/school-research-dossier.md)
+- [Football tactics dossier](examples/football-tactics-dossier.md)
 
 ## Honest status
 New project, published 2026-12-19, built in public. No invented downloads,
@@ -106,4 +107,5 @@ Check the kit yourself (Python 3, no installs):
 
 ```bash
 python3 tools/check_kit.py
+python3 -m unittest discover -s tools -p 'test_*.py'
 ```

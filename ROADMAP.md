@@ -9,7 +9,7 @@
 
 ## Next 30 days
 - [ ] Two new worked examples from real projects
-- [ ] Italian versions of core templates
+- [x] Italian versions of core templates (dossier + phone presentation)
 - [ ] Issue templates tested with real feedback
 - [ ] First external contribution guide walkthrough
 

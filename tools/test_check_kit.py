@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""Tests for check_kit.py (stdlib unittest, no network).
+
+Run: python3 -m unittest discover -s tools -p 'test_*.py'
+"""
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+CHECKER = HERE / "check_kit.py"
+REQUIRED = [
+    "README.md", "LICENSE", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md",
+    "ROADMAP.md", "CHANGELOG.md", "SECURITY.md", "SUPPORT.md",
+    "templates/research-dossier.md", "templates/source-tracker.md",
+    "templates/slide-outline.md", "checklists/delivery-checklist.md",
+]
+
+
+def run(root):
+    return subprocess.run([sys.executable, str(CHECKER), str(root)],
+                          capture_output=True, text=True)
+
+
+def make_kit(root, readme="# Kit\n"):
+    for rel in REQUIRED:
+        path = root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(readme if rel == "README.md" else "# x\n", encoding="utf-8")
+    (root / "examples").mkdir(exist_ok=True)
+    (root / "examples" / "ok.md").write_text("CONFIRMED fact.\n", encoding="utf-8")
+
+
+class CheckKitTests(unittest.TestCase):
+    def test_real_kit_passes(self):
+        result = run(ROOT)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_broken_link_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); make_kit(root, "# Kit\n[missing](nope.md)\n")
+            result = run(root)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("broken link", result.stdout)
+
+    def test_unlabelled_example_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); make_kit(root)
+            (root / "examples" / "ok.md").write_text("no labels here\n", encoding="utf-8")
+            result = run(root)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("without claim labels", result.stdout)
+
+    def test_missing_required_file_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); make_kit(root); (root / "LICENSE").unlink()
+            result = run(root)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("missing required file: LICENSE", result.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- Added unit tests for tools/check_kit.py (broken link, unlabelled example, missing file)
+- Added Italian phone-presentation template templates/it/presentazione-telefono.md
+- README: title aligned to Ghost Research Kit, football example linked, test command added
+- Published v4 to GitHub (first push after v3)
 - Added Italian quick-start guide docs/guida-rapida-italiano.md, linked from README
 - v4: renamed to ghost-research-kit to match the public repository
 - Added tools/check_kit.py (stdlib-only link/label checker, tested)
