@@ -7,3 +7,7 @@ Thumbs.db
 
 # Local drafts (remove if you intentionally share drafts)
 drafts/local-*
+
+# Python
+__pycache__/
+*.pyc

@@ -54,6 +54,13 @@ class CheckKitTests(unittest.TestCase):
             self.assertEqual(result.returncode, 1)
             self.assertIn("without claim labels", result.stdout)
 
+    def test_placeholder_marker_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); make_kit(root, "# Kit\nTODO: finish this\n")
+            result = run(root)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("placeholder marker", result.stdout)
+
     def test_missing_required_file_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp); make_kit(root); (root / "LICENSE").unlink()

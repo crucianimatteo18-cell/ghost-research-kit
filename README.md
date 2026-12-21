@@ -91,6 +91,9 @@ Released under the [MIT License](LICENSE).
 | Final check | `checklists/delivery-checklist.md` |
 | Guida rapida in italiano | `docs/guida-rapida-italiano.md` |
 | Dossier di ricerca (italiano) | `templates/it/dossier-ricerca.md` |
+| Presentazione da telefono (italiano) | `templates/it/presentazione-telefono.md` |
+| Getting started in 5 minutes | `docs/getting-started-5-minutes.md` |
+| FAQ | `docs/faq.md` |
 
 ## Examples
 - [Battle of Hogwarts lore dossier](examples/battle-of-hogwarts-lore-dossier.md)

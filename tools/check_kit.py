@@ -15,6 +15,7 @@ REQUIRED = [
     "templates/slide-outline.md", "checklists/delivery-checklist.md",
 ]
 LABELS = ("CONFIRMED", "ESTIMATE", "NOT DECLARED")
+PLACEHOLDER = re.compile(r"\b(TODO|FIXME|XXX)\b|Lorem ipsum", re.IGNORECASE)
 LINK = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
 
 
@@ -31,6 +32,8 @@ def main() -> int:
         text = path.read_text(encoding="utf-8", errors="replace")
         if text.count("```") % 2:
             problems.append(f"unbalanced code fences: {path.relative_to(root)}")
+        if PLACEHOLDER.search(text):
+            problems.append(f"placeholder marker left in {path.relative_to(root)}")
         for target in LINK.findall(text):
             target = target.strip().split("#")[0].split(" ")[0]
             if not target or target.startswith(("http://", "https://", "mailto:")):

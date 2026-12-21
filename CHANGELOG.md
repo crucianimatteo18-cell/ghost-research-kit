@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- 2026-12-21: checker rejects leftover placeholder markers, with test; honest application record v5 (submitted 2026-12-20, metrics re-verified 0 stars/forks); README links Italian phone template, getting-started and FAQ
 - Added unit tests for tools/check_kit.py (broken link, unlabelled example, missing file)
 - Added Italian phone-presentation template templates/it/presentazione-telefono.md
 - README: title aligned to Ghost Research Kit, football example linked, test command added
