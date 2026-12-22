@@ -78,6 +78,21 @@ class CheckKitTests(unittest.TestCase):
             self.assertEqual(result.returncode, 1)
             self.assertIn("missing required file: LICENSE", result.stdout)
 
+    def test_link_inside_code_fence_is_ignored(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            make_kit(root, "# Kit\n\n```markdown\n[example](nope.md)\n```\n")
+            result = run(root)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_angle_bracket_and_encoded_space_links_resolve(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            make_kit(root, "# Kit\n[a](<my file.md>) [b](my%20file.md)\n")
+            (root / "my file.md").write_text("# x\n", encoding="utf-8")
+            result = run(root)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

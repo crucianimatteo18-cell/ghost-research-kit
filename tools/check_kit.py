@@ -6,6 +6,7 @@ Exit code 0 = all checks pass, 1 = problems found (printed one per line).
 """
 import re
 import sys
+from urllib.parse import unquote
 from pathlib import Path
 
 REQUIRED = [
@@ -17,6 +18,8 @@ REQUIRED = [
 LABELS = ("CONFIRMED", "ESTIMATE", "NOT DECLARED")
 PLACEHOLDER = re.compile(r"\b(TODO|FIXME|XXX)\b|Lorem ipsum", re.IGNORECASE)
 LINK = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
+FENCED = re.compile(r"^```.*?^```", re.MULTILINE | re.DOTALL)
+INLINE_CODE = re.compile(r"`[^`]*`")
 
 
 def main() -> int:
@@ -34,8 +37,15 @@ def main() -> int:
             problems.append(f"unbalanced code fences: {path.relative_to(root)}")
         if PLACEHOLDER.search(text):
             problems.append(f"placeholder marker left in {path.relative_to(root)}")
-        for target in LINK.findall(text):
-            target = target.strip().split("#")[0].split(" ")[0]
+        # Links shown as code examples are documentation, not real links.
+        prose = INLINE_CODE.sub("", FENCED.sub("", text))
+        for target in LINK.findall(prose):
+            target = target.strip()
+            if target.startswith("<") and ">" in target:
+                target = target[1:target.index(">")]
+            else:
+                target = target.split(" ")[0]
+            target = unquote(target.split("#")[0])
             if not target or target.startswith(("http://", "https://", "mailto:")):
                 continue
             if not (path.parent / target).exists():

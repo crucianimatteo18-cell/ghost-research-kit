@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- 2026-12-22 (daily): checker ignores links inside code fences/inline code and resolves angle-bracket and percent-encoded link targets, with tests (8 total); honest application record v7
 - 2026-12-22: checker now requires all three claim labels (CONFIRMED / ESTIMATE / NOT DECLARED) in every example and names the missing ones, with test; added printable one-page checklist, linked from README; honest application record v6 (metrics re-verified 2026-12-22: 0 stars/forks, 1 self-created issue, 0 PRs)
 - 2026-12-21: checker rejects leftover placeholder markers, with test; honest application record v5 (submitted 2026-12-20, metrics re-verified 0 stars/forks); README links Italian phone template, getting-started and FAQ
 - Added unit tests for tools/check_kit.py (broken link, unlabelled example, missing file)
