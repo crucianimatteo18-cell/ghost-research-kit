@@ -16,7 +16,7 @@
 
 ## Later
 - [ ] More subject templates: history, football tactics, game lore
-- [ ] Printable one-page checklist
+- [x] Printable one-page checklist (`checklists/one-page-checklist.md`, 2026-12-22)
 - [ ] Community examples gallery
 
 No fake milestones. Dates move if quality needs it.

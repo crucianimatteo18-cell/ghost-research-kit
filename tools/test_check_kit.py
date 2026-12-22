@@ -31,7 +31,8 @@ def make_kit(root, readme="# Kit\n"):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(readme if rel == "README.md" else "# x\n", encoding="utf-8")
     (root / "examples").mkdir(exist_ok=True)
-    (root / "examples" / "ok.md").write_text("CONFIRMED fact.\n", encoding="utf-8")
+    (root / "examples" / "ok.md").write_text(
+        "CONFIRMED fact. ESTIMATE guess. NOT DECLARED gap.\n", encoding="utf-8")
 
 
 class CheckKitTests(unittest.TestCase):
@@ -53,6 +54,15 @@ class CheckKitTests(unittest.TestCase):
             result = run(root)
             self.assertEqual(result.returncode, 1)
             self.assertIn("without claim labels", result.stdout)
+
+    def test_example_missing_one_label_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); make_kit(root)
+            (root / "examples" / "ok.md").write_text(
+                "CONFIRMED fact. ESTIMATE guess.\n", encoding="utf-8")
+            result = run(root)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("missing claim labels NOT DECLARED", result.stdout)
 
     def test_placeholder_marker_fails(self):
         with tempfile.TemporaryDirectory() as tmp:

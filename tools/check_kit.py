@@ -43,8 +43,13 @@ def main() -> int:
 
     for example in sorted((root / "examples").glob("*.md")):
         text = example.read_text(encoding="utf-8", errors="replace").upper()
-        if not any(label in text for label in LABELS):
+        missing = [label for label in LABELS if label not in text]
+        if len(missing) == len(LABELS):
             problems.append(f"example without claim labels: {example.relative_to(root)}")
+        elif missing:
+            problems.append(
+                f"example missing claim labels {', '.join(missing)}: "
+                f"{example.relative_to(root)}")
 
     if problems:
         print(f"FAIL ({len(problems)} problems)")

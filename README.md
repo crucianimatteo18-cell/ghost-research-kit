@@ -89,6 +89,7 @@ Released under the [MIT License](LICENSE).
 | Verification prompt | `prompts/verification-audit-prompt.md` |
 | Presentation prompt | `prompts/phone-presentation-prompt.md` |
 | Final check | `checklists/delivery-checklist.md` |
+| One-page checklist (print/phone) | `checklists/one-page-checklist.md` |
 | Guida rapida in italiano | `docs/guida-rapida-italiano.md` |
 | Dossier di ricerca (italiano) | `templates/it/dossier-ricerca.md` |
 | Presentazione da telefono (italiano) | `templates/it/presentazione-telefono.md` |
