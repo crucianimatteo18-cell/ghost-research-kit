@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- 2026-12-23 (daily): restored the standard MIT license text (the truncated version was detected by GitHub as NOASSERTION, verified 2026-12-23); checker now requires the standard MIT phrases, with test (11 total); honest application record v9 (metrics re-verified 2026-12-23: 0 stars/forks/watchers, 1 self-created issue, 0 PRs)
+- 2026-12-23 (nightly): checker now validates internal heading anchors (same-file and cross-file, GitHub-style slugs with duplicate suffixes), with tests (10 total); honest application record v8 (metrics re-verified 2026-12-23: 0 stars/forks, 1 self-created issue, 0 PRs)
 - 2026-12-22 (daily): checker ignores links inside code fences/inline code and resolves angle-bracket and percent-encoded link targets, with tests (8 total); honest application record v7
 - 2026-12-22: checker now requires all three claim labels (CONFIRMED / ESTIMATE / NOT DECLARED) in every example and names the missing ones, with test; added printable one-page checklist, linked from README; honest application record v6 (metrics re-verified 2026-12-22: 0 stars/forks, 1 self-created issue, 0 PRs)
 - 2026-12-21: checker rejects leftover placeholder markers, with test; honest application record v5 (submitted 2026-12-20, metrics re-verified 0 stars/forks); README links Italian phone template, getting-started and FAQ

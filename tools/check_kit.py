@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Check the kit: required files, internal Markdown links, claim labels.
+"""Check the kit: required files, standard MIT license, internal
+Markdown links and anchors, claim labels.
 
 Stdlib only, no network. Usage: python3 tools/check_kit.py [repo-root]
 Exit code 0 = all checks pass, 1 = problems found (printed one per line).
@@ -16,10 +17,41 @@ REQUIRED = [
     "templates/slide-outline.md", "checklists/delivery-checklist.md",
 ]
 LABELS = ("CONFIRMED", "ESTIMATE", "NOT DECLARED")
+MIT_PHRASES = (
+    "MIT License",
+    "Permission is hereby granted, free of charge",
+    "to use, copy, modify, merge, publish, distribute, sublicense, and/or sell",
+    "The above copyright notice and this permission notice shall be included",
+    'THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND',
+    "IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE",
+)
 PLACEHOLDER = re.compile(r"\b(TODO|FIXME|XXX)\b|Lorem ipsum", re.IGNORECASE)
 LINK = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
 FENCED = re.compile(r"^```.*?^```", re.MULTILINE | re.DOTALL)
 INLINE_CODE = re.compile(r"`[^`]*`")
+HEADING = re.compile(r"^#{1,6}\s+(.*?)\s*#*\s*$", re.MULTILINE)
+
+
+def slugify(heading: str) -> str:
+    """GitHub-style anchor slug for a Markdown heading."""
+    text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", heading)
+    text = text.replace("`", "").replace("*", "").replace("_", " ")
+    text = re.sub(r"[^\w\- ]", "", text.strip().lower(), flags=re.UNICODE)
+    return re.sub(r"\s+", "-", text)
+
+
+def anchors_of(text: str) -> set:
+    """All heading anchors in a document, with GitHub duplicate suffixes."""
+    anchors, seen = set(), {}
+    for heading in HEADING.findall(FENCED.sub("", text)):
+        slug = slugify(heading)
+        if slug in seen:
+            seen[slug] += 1
+            slug = f"{slug}-{seen[slug]}"
+        else:
+            seen[slug] = 0
+        anchors.add(slug)
+    return anchors
 
 
 def main() -> int:
@@ -30,9 +62,23 @@ def main() -> int:
         if not (root / rel).is_file():
             problems.append(f"missing required file: {rel}")
 
+    license_path = root / "LICENSE"
+    if license_path.is_file():
+        # A truncated or reworded MIT text is not detected as MIT by GitHub
+        # (it reports NOASSERTION), so require the standard phrases.
+        license_text = " ".join(license_path.read_text(
+            encoding="utf-8", errors="replace").split())
+        for phrase in MIT_PHRASES:
+            if " ".join(phrase.split()) not in license_text:
+                problems.append(
+                    f"LICENSE is not the standard MIT text: missing {phrase!r}")
+
     md_files = sorted(root.rglob("*.md"))
+    texts = {path: path.read_text(encoding="utf-8", errors="replace")
+             for path in md_files}
+    anchors = {path.resolve(): anchors_of(text) for path, text in texts.items()}
     for path in md_files:
-        text = path.read_text(encoding="utf-8", errors="replace")
+        text = texts[path]
         if text.count("```") % 2:
             problems.append(f"unbalanced code fences: {path.relative_to(root)}")
         if PLACEHOLDER.search(text):
@@ -45,11 +91,18 @@ def main() -> int:
                 target = target[1:target.index(">")]
             else:
                 target = target.split(" ")[0]
-            target = unquote(target.split("#")[0])
-            if not target or target.startswith(("http://", "https://", "mailto:")):
+            file_part, _, fragment = target.partition("#")
+            file_part = unquote(file_part)
+            if file_part.startswith(("http://", "https://", "mailto:")):
                 continue
-            if not (path.parent / target).exists():
-                problems.append(f"broken link in {path.relative_to(root)}: {target}")
+            dest = (path.parent / file_part) if file_part else path
+            if not dest.exists():
+                problems.append(f"broken link in {path.relative_to(root)}: {file_part}")
+            elif fragment and dest.suffix == ".md":
+                if unquote(fragment).lower() not in anchors.get(dest.resolve(), set()):
+                    problems.append(
+                        f"broken anchor in {path.relative_to(root)}: "
+                        f"{file_part}#{fragment}")
 
     for example in sorted((root / "examples").glob("*.md")):
         text = example.read_text(encoding="utf-8", errors="replace").upper()
@@ -67,7 +120,8 @@ def main() -> int:
             print("-", problem)
         return 1
     print(f"OK: {len(md_files)} markdown files, required files present, "
-          "internal links resolve, examples labelled.")
+          "standard MIT license, internal links and anchors resolve, "
+          "examples labelled.")
     return 0
 
 

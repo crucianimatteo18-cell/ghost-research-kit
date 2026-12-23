@@ -25,11 +25,28 @@ def run(root):
                           capture_output=True, text=True)
 
 
+MIT_TEXT = """MIT License
+
+Copyright (c) 2026 Example
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software, to use, copy, modify, merge, publish, distribute,
+sublicense, and/or sell copies of the Software.
+
+The above copyright notice and this permission notice shall be included in
+all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM.
+"""
+
+
 def make_kit(root, readme="# Kit\n"):
     for rel in REQUIRED:
         path = root / rel
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(readme if rel == "README.md" else "# x\n", encoding="utf-8")
+        content = readme if rel == "README.md" else MIT_TEXT if rel == "LICENSE" else "# x\n"
+        path.write_text(content, encoding="utf-8")
     (root / "examples").mkdir(exist_ok=True)
     (root / "examples" / "ok.md").write_text(
         "CONFIRMED fact. ESTIMATE guess. NOT DECLARED gap.\n", encoding="utf-8")
@@ -78,10 +95,37 @@ class CheckKitTests(unittest.TestCase):
             self.assertEqual(result.returncode, 1)
             self.assertIn("missing required file: LICENSE", result.stdout)
 
+    def test_truncated_license_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); make_kit(root)
+            (root / "LICENSE").write_text(
+                "MIT License\n\nPermission is hereby granted, free of charge.\n",
+                encoding="utf-8")
+            result = run(root)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("not the standard MIT text", result.stdout)
+
     def test_link_inside_code_fence_is_ignored(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             make_kit(root, "# Kit\n\n```markdown\n[example](nope.md)\n```\n")
+            result = run(root)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_broken_anchor_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            make_kit(root, "# Kit\n\n## Real Section\n\n[go](#no-such-section)\n")
+            result = run(root)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("broken anchor", result.stdout)
+
+    def test_valid_anchors_resolve(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            make_kit(root, "# Kit\n\n## What's Inside?\n\n"
+                           "[a](#whats-inside) [b](LICENSE#x) [c](other.md#part-two)\n")
+            (root / "other.md").write_text("# Other\n\n## Part Two\n", encoding="utf-8")
             result = run(root)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
