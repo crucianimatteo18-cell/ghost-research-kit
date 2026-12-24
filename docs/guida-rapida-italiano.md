@@ -7,7 +7,8 @@ Per studenti che lavorano da telefono Android o PC, senza software a pagamento.
 1. Scegli un modello in `templates/` — per iniziare in italiano:
    [`templates/it/dossier-ricerca.md`](../templates/it/dossier-ricerca.md).
 2. Scrivi la domanda di ricerca in una frase sola.
-3. Registra ogni fonte in `templates/source-tracker.md`: titolo, autore o sito, data, link.
+3. Registra ogni fonte in [`templates/it/registro-fonti.md`](../templates/it/registro-fonti.md):
+   titolo, autore o sito, data, link, cosa prova davvero.
 4. Etichetta ogni affermazione:
    - `CONFIRMED` — confermata da una fonte che puoi aprire e citare;
    - `ESTIMATE` — stima ragionata: mostra il calcolo o il confronto;

@@ -47,7 +47,7 @@ It grew out of real study and storytelling projects covering military history, f
 | `examples/` | Complete sample lore/military-style battle analysis |
 | `checklists/` | Pre-delivery quality check for contrast, font size, visuals, and labels |
 | `docs/` | No-terminal upload guide (mobile & PC) and open-source grant application drafts |
-| `tools/` | `check_kit.py` — stdlib-only checker for the standard MIT license, links, heading anchors, required files, claim labels |
+| `tools/` | `check_kit.py` — stdlib-only checker for the standard MIT license, inline and reference-style links, heading anchors, required files, claim labels |
 
 ## Principles
 
@@ -93,6 +93,7 @@ Released under the [MIT License](LICENSE).
 | Guida rapida in italiano | `docs/guida-rapida-italiano.md` |
 | Dossier di ricerca (italiano) | `templates/it/dossier-ricerca.md` |
 | Presentazione da telefono (italiano) | `templates/it/presentazione-telefono.md` |
+| Registro delle fonti (italiano) | `templates/it/registro-fonti.md` |
 | Getting started in 5 minutes | `docs/getting-started-5-minutes.md` |
 | FAQ | `docs/faq.md` |
 

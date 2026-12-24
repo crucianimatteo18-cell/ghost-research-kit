@@ -137,6 +137,33 @@ class CheckKitTests(unittest.TestCase):
             result = run(root)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+    def test_broken_reference_definition_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            make_kit(root, "# Kit\n[go][missing]\n\n[missing]: nope.md\n")
+            result = run(root)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("broken link", result.stdout)
+
+    def test_undefined_reference_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            make_kit(root, "# Kit\n[go][nowhere] and [also][]\n")
+            result = run(root)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("undefined link reference [nowhere]", result.stdout)
+            self.assertIn("undefined link reference [also]", result.stdout)
+
+    def test_valid_reference_links_resolve(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            make_kit(root, "# Kit\n[go][Other] [other][] [site][web]\n\n"
+                           "[other]: other.md#part-two\n"
+                           "[web]: https://example.com\n")
+            (root / "other.md").write_text("# Other\n\n## Part Two\n", encoding="utf-8")
+            result = run(root)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

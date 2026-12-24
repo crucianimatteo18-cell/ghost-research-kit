@@ -9,7 +9,7 @@
 
 ## Next 30 days
 - [ ] Two new worked examples from real projects
-- [x] Italian versions of core templates (dossier + phone presentation)
+- [x] Italian versions of core templates (dossier + phone presentation + source register)
 - [ ] CI: checker and unit tests on every push and pull request (workflow prepared locally; the GitHub App used for pushes cannot publish workflow files yet)
 - [ ] Issue templates tested with real feedback
 - [ ] First external contribution guide walkthrough

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Check the kit: required files, standard MIT license, internal
-Markdown links and anchors, claim labels.
+Markdown links (inline and reference-style) and anchors, claim labels.
 
 Stdlib only, no network. Usage: python3 tools/check_kit.py [repo-root]
 Exit code 0 = all checks pass, 1 = problems found (printed one per line).
@@ -27,6 +27,10 @@ MIT_PHRASES = (
 )
 PLACEHOLDER = re.compile(r"\b(TODO|FIXME|XXX)\b|Lorem ipsum", re.IGNORECASE)
 LINK = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
+# Reference-style links: a definition line "[label]: target" plus usages
+# "[text][label]" or "[label][]". Footnotes "[^1]: ..." are not links.
+REF_DEF = re.compile(r"^ {0,3}\[([^\]^][^\]]*)\]:\s*(\S+)", re.MULTILINE)
+REF_USE = re.compile(r"!?\[[^\]]*\]\[([^\]]*)\]")
 FENCED = re.compile(r"^```.*?^```", re.MULTILINE | re.DOTALL)
 INLINE_CODE = re.compile(r"`[^`]*`")
 HEADING = re.compile(r"^#{1,6}\s+(.*?)\s*#*\s*$", re.MULTILINE)
@@ -85,7 +89,8 @@ def main() -> int:
             problems.append(f"placeholder marker left in {path.relative_to(root)}")
         # Links shown as code examples are documentation, not real links.
         prose = INLINE_CODE.sub("", FENCED.sub("", text))
-        for target in LINK.findall(prose):
+
+        def check_target(target):
             target = target.strip()
             if target.startswith("<") and ">" in target:
                 target = target[1:target.index(">")]
@@ -94,7 +99,7 @@ def main() -> int:
             file_part, _, fragment = target.partition("#")
             file_part = unquote(file_part)
             if file_part.startswith(("http://", "https://", "mailto:")):
-                continue
+                return
             dest = (path.parent / file_part) if file_part else path
             if not dest.exists():
                 problems.append(f"broken link in {path.relative_to(root)}: {file_part}")
@@ -103,6 +108,26 @@ def main() -> int:
                     problems.append(
                         f"broken anchor in {path.relative_to(root)}: "
                         f"{file_part}#{fragment}")
+
+        for target in LINK.findall(prose):
+            check_target(target)
+        # Reference definitions must resolve like inline links, and every
+        # full/collapsed reference usage needs a matching definition
+        # (labels match case-insensitively, whitespace collapsed).
+        def norm(label):
+            return " ".join(label.split()).lower()
+        definitions = {}
+        for label, target in REF_DEF.findall(prose):
+            definitions[norm(label)] = target
+            check_target(target)
+        for match in REF_USE.finditer(prose):
+            label = match.group(1)
+            if not label:  # collapsed reference: label is the link text
+                label = match.group(0).split("]")[0].lstrip("![")
+            if norm(label) not in definitions:
+                problems.append(
+                    f"undefined link reference [{label}] in "
+                    f"{path.relative_to(root)}")
 
     for example in sorted((root / "examples").glob("*.md")):
         text = example.read_text(encoding="utf-8", errors="replace").upper()

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- 2026-12-24 (nightly): Italian source-register template `templates/it/registro-fonti.md`, linked from README and Italian quick guide; checker now validates reference-style links (definitions must resolve, undefined references reported), with tests (14 total); honest application record v10 (metrics re-verified 2026-12-24: 0 stars/forks, 1 self-created issue, 0 PRs)
 - 2026-12-23 (daily): restored the standard MIT license text (the truncated version was detected by GitHub as NOASSERTION, verified 2026-12-23); checker now requires the standard MIT phrases, with test (11 total); honest application record v9 (metrics re-verified 2026-12-23: 0 stars/forks/watchers, 1 self-created issue, 0 PRs)
 - 2026-12-23 (nightly): checker now validates internal heading anchors (same-file and cross-file, GitHub-style slugs with duplicate suffixes), with tests (10 total); honest application record v8 (metrics re-verified 2026-12-23: 0 stars/forks, 1 self-created issue, 0 PRs)
 - 2026-12-22 (daily): checker ignores links inside code fences/inline code and resolves angle-bracket and percent-encoded link targets, with tests (8 total); honest application record v7
