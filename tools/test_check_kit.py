@@ -41,7 +41,13 @@ SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM.
 """
 
 
+INDEX = ("\n`templates/research-dossier.md` `templates/source-tracker.md` "
+         "`templates/slide-outline.md` `checklists/delivery-checklist.md` "
+         "[example](examples/ok.md)\n")
+
+
 def make_kit(root, readme="# Kit\n"):
+    readme = readme + INDEX
     for rel in REQUIRED:
         path = root / rel
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -49,7 +55,8 @@ def make_kit(root, readme="# Kit\n"):
         path.write_text(content, encoding="utf-8")
     (root / "examples").mkdir(exist_ok=True)
     (root / "examples" / "ok.md").write_text(
-        "CONFIRMED fact. ESTIMATE guess. NOT DECLARED gap.\n", encoding="utf-8")
+        "# Example\n\nCONFIRMED fact. ESTIMATE guess. NOT DECLARED gap.\n",
+        encoding="utf-8")
 
 
 class CheckKitTests(unittest.TestCase):
@@ -161,6 +168,36 @@ class CheckKitTests(unittest.TestCase):
                            "[other]: other.md#part-two\n"
                            "[web]: https://example.com\n")
             (root / "other.md").write_text("# Other\n\n## Part Two\n", encoding="utf-8")
+            result = run(root)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+
+    def test_orphan_template_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); make_kit(root)
+            (root / "templates" / "hidden.md").write_text("# x\n", encoding="utf-8")
+            result = run(root)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("not linked from README.md: templates/hidden.md",
+                          result.stdout)
+
+    def test_document_without_title_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); make_kit(root)
+            (root / "docs").mkdir()
+            (root / "docs" / "untitled.md").write_text(
+                "Body text with no heading.\n", encoding="utf-8")
+            result = run(root)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("no top-level heading (# Title) in docs/untitled.md",
+                          result.stdout)
+
+    def test_github_template_without_title_passes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); make_kit(root)
+            (root / ".github").mkdir()
+            (root / ".github" / "pull_request_template.md").write_text(
+                "## What changed\n", encoding="utf-8")
             result = run(root)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Check the kit: required files, standard MIT license, internal
-Markdown links (inline and reference-style) and anchors, claim labels.
+Markdown links (inline and reference-style) and anchors, claim labels,
+orphan files (templates/prompts/examples/checklists not in README),
+and a top-level heading in every document.
 
 Stdlib only, no network. Usage: python3 tools/check_kit.py [repo-root]
 Exit code 0 = all checks pass, 1 = problems found (printed one per line).
@@ -87,6 +89,14 @@ def main() -> int:
             problems.append(f"unbalanced code fences: {path.relative_to(root)}")
         if PLACEHOLDER.search(text):
             problems.append(f"placeholder marker left in {path.relative_to(root)}")
+        # Every document needs a title heading, so it reads standalone on
+        # GitHub and in search results. Files under .github/ are exempt:
+        # GitHub inserts the pull-request template into a page that
+        # already has a title, so it correctly starts at H2.
+        rel = path.relative_to(root)
+        if rel.parts[0] != ".github" and not re.search(
+                r"^# \S", FENCED.sub("", text), re.MULTILINE):
+            problems.append(f"no top-level heading (# Title) in {rel}")
         # Links shown as code examples are documentation, not real links.
         prose = INLINE_CODE.sub("", FENCED.sub("", text))
 
@@ -139,6 +149,17 @@ def main() -> int:
                 f"example missing claim labels {', '.join(missing)}: "
                 f"{example.relative_to(root)}")
 
+    # A template nobody can find from the README might as well not exist:
+    # every user-facing file must be mentioned (link or code path) there.
+    readme_path = root / "README.md"
+    if readme_path.is_file():
+        readme_text = readme_path.read_text(encoding="utf-8", errors="replace")
+        for folder in ("templates", "prompts", "examples", "checklists"):
+            for path in sorted((root / folder).rglob("*.md")):
+                rel = path.relative_to(root).as_posix()
+                if rel not in readme_text:
+                    problems.append(f"not linked from README.md: {rel}")
+
     if problems:
         print(f"FAIL ({len(problems)} problems)")
         for problem in problems:
@@ -146,7 +167,8 @@ def main() -> int:
         return 1
     print(f"OK: {len(md_files)} markdown files, required files present, "
           "standard MIT license, internal links and anchors resolve, "
-          "examples labelled.")
+          "examples labelled, no orphan user-facing files, "
+          "every document titled.")
     return 0
 
 

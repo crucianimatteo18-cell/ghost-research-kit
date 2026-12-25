@@ -47,7 +47,7 @@ It grew out of real study and storytelling projects covering military history, f
 | `examples/` | Complete sample lore/military-style battle analysis |
 | `checklists/` | Pre-delivery quality check for contrast, font size, visuals, and labels |
 | `docs/` | No-terminal upload guide (mobile & PC) and open-source grant application drafts |
-| `tools/` | `check_kit.py` — stdlib-only checker for the standard MIT license, inline and reference-style links, heading anchors, required files, claim labels |
+| `tools/` | `check_kit.py` — stdlib-only checker for the standard MIT license, inline and reference-style links, heading anchors, required files, claim labels, orphan files not linked from this README, documents without a title heading |
 
 ## Principles
 
@@ -85,6 +85,7 @@ Released under the [MIT License](LICENSE).
 | Source tracking | `templates/source-tracker.md` |
 | Phone-readable slides | `templates/slide-outline.md` |
 | Operational brief | `templates/operational-brief.md` |
+| CV and job search | `templates/cv-and-job-search.md` |
 | Deep research prompt | `prompts/deep-research-master-prompt.md` |
 | Verification prompt | `prompts/verification-audit-prompt.md` |
 | Presentation prompt | `prompts/phone-presentation-prompt.md` |

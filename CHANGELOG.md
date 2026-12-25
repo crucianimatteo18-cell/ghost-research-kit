@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- 2026-12-25 (nightly): checker now requires a top-level heading in every document (`.github/` templates exempt, they start at H2 by design), with tests (17 total); honest application record v12 (metrics re-verified 2026-12-25: 0 stars/forks, 1 self-created issue, 0 PRs); the interrupted 2026-12-24 daily batch is published together with this one
+- 2026-12-24 (daily): checker now reports orphan user-facing files (templates/prompts/examples/checklists not mentioned in README), with test (15 total); it caught `templates/cv-and-job-search.md`, now linked from the README table; honest application record v11 (metrics re-verified 2026-12-24: 0 stars/forks, 1 self-created issue, 0 PRs)
 - 2026-12-24 (nightly): Italian source-register template `templates/it/registro-fonti.md`, linked from README and Italian quick guide; checker now validates reference-style links (definitions must resolve, undefined references reported), with tests (14 total); honest application record v10 (metrics re-verified 2026-12-24: 0 stars/forks, 1 self-created issue, 0 PRs)
 - 2026-12-23 (daily): restored the standard MIT license text (the truncated version was detected by GitHub as NOASSERTION, verified 2026-12-23); checker now requires the standard MIT phrases, with test (11 total); honest application record v9 (metrics re-verified 2026-12-23: 0 stars/forks/watchers, 1 self-created issue, 0 PRs)
 - 2026-12-23 (nightly): checker now validates internal heading anchors (same-file and cross-file, GitHub-style slugs with duplicate suffixes), with tests (10 total); honest application record v8 (metrics re-verified 2026-12-23: 0 stars/forks, 1 self-created issue, 0 PRs)
