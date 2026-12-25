@@ -2,7 +2,8 @@
 """Check the kit: required files, standard MIT license, internal
 Markdown links (inline and reference-style) and anchors, claim labels,
 orphan files (templates/prompts/examples/checklists not in README),
-and a top-level heading in every document.
+a top-level heading in every document, and link text / image alt text
+(an empty link or image is invisible to screen readers and phone users).
 
 Stdlib only, no network. Usage: python3 tools/check_kit.py [repo-root]
 Exit code 0 = all checks pass, 1 = problems found (printed one per line).
@@ -28,7 +29,7 @@ MIT_PHRASES = (
     "IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE",
 )
 PLACEHOLDER = re.compile(r"\b(TODO|FIXME|XXX)\b|Lorem ipsum", re.IGNORECASE)
-LINK = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
+LINK = re.compile(r"(!?)\[([^\]]*)\]\(([^)]+)\)")
 # Reference-style links: a definition line "[label]: target" plus usages
 # "[text][label]" or "[label][]". Footnotes "[^1]: ..." are not links.
 REF_DEF = re.compile(r"^ {0,3}\[([^\]^][^\]]*)\]:\s*(\S+)", re.MULTILINE)
@@ -98,7 +99,9 @@ def main() -> int:
                 r"^# \S", FENCED.sub("", text), re.MULTILINE):
             problems.append(f"no top-level heading (# Title) in {rel}")
         # Links shown as code examples are documentation, not real links.
-        prose = INLINE_CODE.sub("", FENCED.sub("", text))
+        # Replace inline code with a word, not nothing: a link whose label
+        # is code ([`path.md`](path.md)) still has visible text.
+        prose = INLINE_CODE.sub("code", FENCED.sub("", text))
 
         def check_target(target):
             target = target.strip()
@@ -119,7 +122,10 @@ def main() -> int:
                         f"broken anchor in {path.relative_to(root)}: "
                         f"{file_part}#{fragment}")
 
-        for target in LINK.findall(prose):
+        for bang, label, target in LINK.findall(prose):
+            if not label.strip():
+                kind = "image without alt text" if bang else "link without text"
+                problems.append(f"{kind} in {path.relative_to(root)}: {target}")
             check_target(target)
         # Reference definitions must resolve like inline links, and every
         # full/collapsed reference usage needs a matching definition
@@ -168,7 +174,7 @@ def main() -> int:
     print(f"OK: {len(md_files)} markdown files, required files present, "
           "standard MIT license, internal links and anchors resolve, "
           "examples labelled, no orphan user-facing files, "
-          "every document titled.")
+          "every document titled, every link and image labelled.")
     return 0
 
 

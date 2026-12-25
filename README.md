@@ -47,7 +47,7 @@ It grew out of real study and storytelling projects covering military history, f
 | `examples/` | Complete sample lore/military-style battle analysis |
 | `checklists/` | Pre-delivery quality check for contrast, font size, visuals, and labels |
 | `docs/` | No-terminal upload guide (mobile & PC) and open-source grant application drafts |
-| `tools/` | `check_kit.py` — stdlib-only checker for the standard MIT license, inline and reference-style links, heading anchors, required files, claim labels, orphan files not linked from this README, documents without a title heading |
+| `tools/` | `check_kit.py` — stdlib-only checker for the standard MIT license, inline and reference-style links, heading anchors, required files, claim labels, orphan files not linked from this README, documents without a title heading, links without text and images without alt text |
 
 ## Principles
 

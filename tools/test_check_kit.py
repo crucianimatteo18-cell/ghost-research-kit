@@ -202,5 +202,25 @@ class CheckKitTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
 
+    def test_link_without_text_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            make_kit(root, "# Kit\n[](other.md)\n")
+            (root / "other.md").write_text("# Other\n", encoding="utf-8")
+            result = run(root)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("link without text", result.stdout)
+
+    def test_image_without_alt_text_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            make_kit(root, "# Kit\n![](https://example.com/x.png) "
+                           "![diagram](https://example.com/y.png)\n")
+            result = run(root)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("image without alt text", result.stdout)
+            self.assertNotIn("y.png", result.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()

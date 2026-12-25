@@ -8,7 +8,8 @@
 - [ ] Add screenshots / visual examples
 
 ## Next 30 days
-- [ ] Two new worked examples from real projects
+- [ ] Two new worked examples from real projects (about one per week)
+- [ ] Contribute small fixes to other student/education repositories
 - [x] Italian versions of core templates (dossier + phone presentation + source register)
 - [ ] CI: checker and unit tests on every push and pull request (workflow prepared locally; the GitHub App used for pushes cannot publish workflow files yet)
 - [ ] Issue templates tested with real feedback
@@ -20,10 +21,3 @@
 - [ ] Community examples gallery
 
 No fake milestones. Dates move if quality needs it.
-## Next 7 days
-- Publish repository, first release, real issues
-- Add one example per week from real projects
-
-## Next 30 days
-- Improve templates from feedback, contribute to other student/education repos
-- Documentation in Italian and English
