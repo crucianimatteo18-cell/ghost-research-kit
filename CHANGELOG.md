@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- 2026-12-26 (nightly): Italian delivery checklist `templates/it/checklist-consegna.md`, linked from README and the Italian quick guide; checker now requires exactly one top-level heading per document and rejects skipped heading levels (H1 straight to H3 breaks phone/screen-reader navigation), with tests (22 total); honest application record v14 (metrics re-verified 2026-12-26: 0 stars/forks/watchers, 1 self-created issue, 0 PRs)
 - 2026-12-25 (daily): checker now rejects links without text and images without alt text (invisible to screen readers), with tests (19 total); a link whose label is inline code still counts as labelled; ROADMAP de-duplicated (two "Next 30 days" sections merged, no milestone changed); honest application record v13 (metrics re-verified 2026-12-25: 0 stars/forks, 1 self-created issue, 0 PRs)
 - 2026-12-25 (nightly): checker now requires a top-level heading in every document (`.github/` templates exempt, they start at H2 by design), with tests (17 total); honest application record v12 (metrics re-verified 2026-12-25: 0 stars/forks, 1 self-created issue, 0 PRs); the interrupted 2026-12-24 daily batch is published together with this one
 - 2026-12-24 (daily): checker now reports orphan user-facing files (templates/prompts/examples/checklists not mentioned in README), with test (15 total); it caught `templates/cv-and-job-search.md`, now linked from the README table; honest application record v11 (metrics re-verified 2026-12-24: 0 stars/forks, 1 self-created issue, 0 PRs)

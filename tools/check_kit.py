@@ -2,8 +2,10 @@
 """Check the kit: required files, standard MIT license, internal
 Markdown links (inline and reference-style) and anchors, claim labels,
 orphan files (templates/prompts/examples/checklists not in README),
-a top-level heading in every document, and link text / image alt text
-(an empty link or image is invisible to screen readers and phone users).
+exactly one top-level heading and no skipped heading levels in every
+document (a clean outline for phone navigation and screen readers),
+and link text / image alt text (an empty link or image is invisible
+to screen readers and phone users).
 
 Stdlib only, no network. Usage: python3 tools/check_kit.py [repo-root]
 Exit code 0 = all checks pass, 1 = problems found (printed one per line).
@@ -95,9 +97,22 @@ def main() -> int:
         # GitHub inserts the pull-request template into a page that
         # already has a title, so it correctly starts at H2.
         rel = path.relative_to(root)
-        if rel.parts[0] != ".github" and not re.search(
-                r"^# \S", FENCED.sub("", text), re.MULTILINE):
+        headings = [(len(m.group(1)), m.group(2)) for m in re.finditer(
+            r"^(#{1,6})\s+(\S.*?)$", FENCED.sub("", text), re.MULTILINE)]
+        titles = [h for h in headings if h[0] == 1]
+        if rel.parts[0] != ".github" and not titles:
             problems.append(f"no top-level heading (# Title) in {rel}")
+        elif len(titles) > 1:
+            problems.append(
+                f"more than one top-level heading (# Title) in {rel}: "
+                f"{len(titles)} found")
+        # Skipping a level (H1 straight to H3) breaks the document
+        # outline that phone readers and screen readers navigate by.
+        for (level, _), (next_level, heading) in zip(headings, headings[1:]):
+            if next_level > level + 1:
+                problems.append(
+                    f"skipped heading level in {rel}: "
+                    f"H{level} then H{next_level} ({heading!r})")
         # Links shown as code examples are documentation, not real links.
         # Replace inline code with a word, not nothing: a link whose label
         # is code ([`path.md`](path.md)) still has visible text.
@@ -174,7 +189,8 @@ def main() -> int:
     print(f"OK: {len(md_files)} markdown files, required files present, "
           "standard MIT license, internal links and anchors resolve, "
           "examples labelled, no orphan user-facing files, "
-          "every document titled, every link and image labelled.")
+          "every document with one title and a clean heading outline, "
+          "every link and image labelled.")
     return 0
 
 

@@ -202,6 +202,36 @@ class CheckKitTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
 
+    def test_two_titles_fail(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); make_kit(root)
+            (root / "docs").mkdir()
+            (root / "docs" / "two-titles.md").write_text(
+                "# First\n\n# Second\n", encoding="utf-8")
+            result = run(root)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("more than one top-level heading", result.stdout)
+
+    def test_skipped_heading_level_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); make_kit(root)
+            (root / "docs").mkdir()
+            (root / "docs" / "skipped.md").write_text(
+                "# Title\n\n### Too deep\n", encoding="utf-8")
+            result = run(root)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("skipped heading level", result.stdout)
+
+    def test_nested_headings_pass(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); make_kit(root)
+            (root / "docs").mkdir()
+            (root / "docs" / "nested.md").write_text(
+                "# Title\n\n## Section\n\n### Detail\n\n## Next\n",
+                encoding="utf-8")
+            result = run(root)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_link_without_text_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

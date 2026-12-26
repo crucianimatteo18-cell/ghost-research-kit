@@ -13,7 +13,8 @@ Per studenti che lavorano da telefono Android o PC, senza software a pagamento.
    - `CONFIRMED` — confermata da una fonte che puoi aprire e citare;
    - `ESTIMATE` — stima ragionata: mostra il calcolo o il confronto;
    - `NOT DECLARED` — dato non dichiarato o non trovato: scrivilo, non inventarlo.
-5. Prima di consegnare, passa `checklists/delivery-checklist.md`:
+5. Prima di consegnare, passa
+   [`templates/it/checklist-consegna.md`](../templates/it/checklist-consegna.md):
    testo grande e leggibile sul telefono, contrasto alto, una immagine diversa per slide.
 
 ## Regole semplici
