@@ -4,8 +4,15 @@ Markdown links (inline and reference-style) and anchors, claim labels,
 orphan files (templates/prompts/examples/checklists not in README),
 exactly one top-level heading and no skipped heading levels in every
 document (a clean outline for phone navigation and screen readers),
-and link text / image alt text (an empty link or image is invisible
-to screen readers and phone users).
+link text / image alt text (an empty link or image is invisible
+to screen readers and phone users), Markdown tables whose rows
+have a different cell count than the header (they render broken),
+duplicate reference-link definitions (GitHub silently uses the
+first one, so a second definition is dead text that can hide a
+broken target), reference-link definitions nothing uses (dead
+text that can hide a stale target nobody reviews), and footnote
+references/definitions that do not match (a source note that
+renders as raw [^1] text, or a definition nobody cites).
 
 Stdlib only, no network. Usage: python3 tools/check_kit.py [repo-root]
 Exit code 0 = all checks pass, 1 = problems found (printed one per line).
@@ -36,6 +43,9 @@ LINK = re.compile(r"(!?)\[([^\]]*)\]\(([^)]+)\)")
 # "[text][label]" or "[label][]". Footnotes "[^1]: ..." are not links.
 REF_DEF = re.compile(r"^ {0,3}\[([^\]^][^\]]*)\]:\s*(\S+)", re.MULTILINE)
 REF_USE = re.compile(r"!?\[[^\]]*\]\[([^\]]*)\]")
+# Footnotes: a definition "[^label]: note" plus usages "[^label]".
+FOOTNOTE_DEF = re.compile(r"^ {0,3}\[\^([^\]]+)\]:", re.MULTILINE)
+FOOTNOTE_USE = re.compile(r"\[\^([^\]]+)\](?!:)")
 FENCED = re.compile(r"^```.*?^```", re.MULTILINE | re.DOTALL)
 INLINE_CODE = re.compile(r"`[^`]*`")
 HEADING = re.compile(r"^#{1,6}\s+(.*?)\s*#*\s*$", re.MULTILINE)
@@ -61,6 +71,45 @@ def anchors_of(text: str) -> set:
             seen[slug] = 0
         anchors.add(slug)
     return anchors
+
+
+def table_problems(text: str) -> list:
+    """Rows whose cell count differs from the table header.
+
+    A row with too few or too many cells silently breaks the table on
+    GitHub and on phones. Pipes inside inline code or escaped as \\| do
+    not separate cells.
+    """
+    def cells(line):
+        line = INLINE_CODE.sub("code", line.strip())
+        line = line.replace("\\|", "")
+        parts = line.split("|")
+        if parts and not parts[0].strip():
+            parts = parts[1:]
+        if parts and not parts[-1].strip():
+            parts = parts[:-1]
+        return len(parts)
+    problems, lines = [], FENCED.sub("", text).splitlines()
+    i = 0
+    while i < len(lines) - 1:
+        header, sep = lines[i].strip(), lines[i + 1].strip()
+        if "|" in header and re.fullmatch(r"[|:\- ]+", sep) and "-" in sep:
+            expected = cells(header)
+            if cells(sep) != expected:
+                problems.append(
+                    f"table separator has {cells(sep)} cells, "
+                    f"header has {expected}: {header!r}")
+            j = i + 2
+            while j < len(lines) and "|" in lines[j] and lines[j].strip():
+                if cells(lines[j]) != expected:
+                    problems.append(
+                        f"table row has {cells(lines[j])} cells, "
+                        f"header has {expected}: {lines[j].strip()!r}")
+                j += 1
+            i = j
+        else:
+            i += 1
+    return problems
 
 
 def main() -> int:
@@ -113,6 +162,8 @@ def main() -> int:
                 problems.append(
                     f"skipped heading level in {rel}: "
                     f"H{level} then H{next_level} ({heading!r})")
+        for problem in table_problems(text):
+            problems.append(f"{problem} in {rel}")
         # Links shown as code examples are documentation, not real links.
         # Replace inline code with a word, not nothing: a link whose label
         # is code ([`path.md`](path.md)) still has visible text.
@@ -149,15 +200,56 @@ def main() -> int:
             return " ".join(label.split()).lower()
         definitions = {}
         for label, target in REF_DEF.findall(prose):
-            definitions[norm(label)] = target
+            # GitHub uses the first definition of a label and ignores
+            # later ones, so a duplicate can hide the target the author
+            # meant to change. Report it instead of silently overwriting.
+            if norm(label) in definitions:
+                problems.append(
+                    f"duplicate link reference definition [{label}] in "
+                    f"{path.relative_to(root)}")
+            else:
+                definitions[norm(label)] = target
             check_target(target)
+        used = set()
         for match in REF_USE.finditer(prose):
             label = match.group(1)
             if not label:  # collapsed reference: label is the link text
                 label = match.group(0).split("]")[0].lstrip("![")
+            used.add(norm(label))
             if norm(label) not in definitions:
                 problems.append(
                     f"undefined link reference [{label}] in "
+                    f"{path.relative_to(root)}")
+        # A definition no link uses is dead text: it still looks
+        # maintained, but its target is never rendered or reviewed,
+        # so it can quietly go stale. Report it for removal.
+        for label in definitions:
+            if label not in used:
+                problems.append(
+                    f"unused link reference definition [{label}] in "
+                    f"{path.relative_to(root)}")
+        # Footnotes carry sources in a dossier: a reference with no
+        # definition renders as raw text on GitHub, and a definition
+        # nothing cites is a source note nobody can reach.
+        footnote_defs = {}
+        for label in FOOTNOTE_DEF.findall(prose):
+            if norm(label) in footnote_defs:
+                problems.append(
+                    f"duplicate footnote definition [^{label}] in "
+                    f"{path.relative_to(root)}")
+            else:
+                footnote_defs[norm(label)] = label
+        footnote_used = set()
+        for label in FOOTNOTE_USE.findall(prose):
+            footnote_used.add(norm(label))
+            if norm(label) not in footnote_defs:
+                problems.append(
+                    f"undefined footnote [^{label}] in "
+                    f"{path.relative_to(root)}")
+        for key, label in footnote_defs.items():
+            if key not in footnote_used:
+                problems.append(
+                    f"unused footnote definition [^{label}] in "
                     f"{path.relative_to(root)}")
 
     for example in sorted((root / "examples").glob("*.md")):
@@ -190,7 +282,9 @@ def main() -> int:
           "standard MIT license, internal links and anchors resolve, "
           "examples labelled, no orphan user-facing files, "
           "every document with one title and a clean heading outline, "
-          "every link and image labelled.")
+          "every link and image labelled, table rows match their header, "
+          "no duplicate or unused reference-link definitions, "
+          "footnotes matched.")
     return 0
 
 

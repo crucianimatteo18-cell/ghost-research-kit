@@ -251,6 +251,83 @@ class CheckKitTests(unittest.TestCase):
             self.assertIn("image without alt text", result.stdout)
             self.assertNotIn("y.png", result.stdout)
 
+    def test_table_row_with_wrong_cell_count_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); make_kit(root)
+            (root / "docs").mkdir()
+            (root / "docs" / "table.md").write_text(
+                "# T\n\n| A | B |\n|---|---|\n| only one |\n",
+                encoding="utf-8")
+            result = run(root)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("table row has 1 cells, header has 2", result.stdout)
+
+    def test_table_separator_mismatch_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); make_kit(root)
+            (root / "docs").mkdir()
+            (root / "docs" / "table.md").write_text(
+                "# T\n\n| A | B |\n|---|\n| 1 | 2 |\n", encoding="utf-8")
+            result = run(root)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("table separator has 1 cells", result.stdout)
+
+    def test_table_with_code_and_escaped_pipes_passes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); make_kit(root)
+            (root / "docs").mkdir()
+            (root / "docs" / "table.md").write_text(
+                "# T\n\n| A | B |\n|---|---|\n| `x|y` | a \\| b |\n",
+                encoding="utf-8")
+            result = run(root)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_duplicate_reference_definition_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            make_kit(root, "# Kit\n[go][Other]\n\n"
+                           "[other]: other.md\n[OTHER]: other.md\n")
+            (root / "other.md").write_text("# Other\n", encoding="utf-8")
+            result = run(root)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("duplicate link reference definition [OTHER]",
+                          result.stdout)
+
+
+    def test_unused_reference_definition_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            make_kit(root, "# Kit\n[go][other]\n\n"
+                           "[other]: other.md\n[stale]: other.md\n")
+            (root / "other.md").write_text("# Other\n", encoding="utf-8")
+            result = run(root)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("unused link reference definition [stale]",
+                          result.stdout)
+            self.assertNotIn("[other]", result.stdout)
+
+
+    def test_valid_footnotes_pass(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            make_kit(root, "# Kit\n\nClaim.[^src] Other.[^note]\n\n"
+                           "[^src]: Official source.\n"
+                           "[^note]: Checked by hand.\n")
+            result = run(root)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_unmatched_footnotes_fail(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            make_kit(root, "# Kit\n\nClaim.[^missing] Cited.[^dup]\n\n"
+                           "[^dup]: First note.\n"
+                           "[^dup]: Second note.\n"
+                           "[^orphan]: Never cited.\n")
+            result = run(root)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("undefined footnote [^missing]", result.stdout)
+            self.assertIn("duplicate footnote definition [^dup]", result.stdout)
+            self.assertIn("unused footnote definition [^orphan]", result.stdout)
 
 if __name__ == "__main__":
     unittest.main()
