@@ -329,5 +329,61 @@ class CheckKitTests(unittest.TestCase):
             self.assertIn("duplicate footnote definition [^dup]", result.stdout)
             self.assertIn("unused footnote definition [^orphan]", result.stdout)
 
+    def test_empty_link_target_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            make_kit(root, "# Kit\n[go]() [top](#) [ok](#kit)\n")
+            result = run(root)
+            self.assertEqual(result.returncode, 1)
+            self.assertEqual(result.stdout.count("empty link target"), 2)
+
+    def test_link_escaping_repository_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "kit"
+            root.mkdir()
+            make_kit(root, "# Kit\n[out](../outside.md)\n")
+            (Path(tmp) / "outside.md").write_text("# Outside\n", encoding="utf-8")
+            result = run(root)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("link escapes repository root", result.stdout)
+
+    def test_absolute_path_link_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            make_kit(root, "# Kit\n[guide](/docs/guide.md)\n")
+            result = run(root)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("absolute-path link", result.stdout)
+
+    def test_parent_link_inside_repository_passes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            make_kit(root)
+            (root / "docs").mkdir()
+            (root / "docs" / "guide.md").write_text(
+                "# Guide\n[home](../README.md)\n", encoding="utf-8")
+            result = run(root)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_non_utf8_file_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            make_kit(root)
+            # "citt\xe0" in Windows-1252: renders as a replacement
+            # character on GitHub instead of the accented letter.
+            (root / "docs-note.md").write_bytes(b"# Note\n\ncitt\xe0\n")
+            result = run(root)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("not valid UTF-8: docs-note.md", result.stdout)
+
+    def test_utf8_accented_file_passes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            make_kit(root)
+            (root / "docs-note.md").write_text(
+                "# Note\n\ncitt\u00e0, perch\u00e9, gi\u00e0\n", encoding="utf-8")
+            result = run(root)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
 if __name__ == "__main__":
     unittest.main()

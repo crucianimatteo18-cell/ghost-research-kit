@@ -5,14 +5,21 @@ orphan files (templates/prompts/examples/checklists not in README),
 exactly one top-level heading and no skipped heading levels in every
 document (a clean outline for phone navigation and screen readers),
 link text / image alt text (an empty link or image is invisible
-to screen readers and phone users), Markdown tables whose rows
+to screen readers and phone users), empty link targets (``[text]()``
+or ``[text](#)`` looks clickable but goes nowhere), Markdown tables whose rows
 have a different cell count than the header (they render broken),
 duplicate reference-link definitions (GitHub silently uses the
 first one, so a second definition is dead text that can hide a
 broken target), reference-link definitions nothing uses (dead
 text that can hide a stale target nobody reviews), and footnote
 references/definitions that do not match (a source note that
-renders as raw [^1] text, or a definition nobody cites).
+renders as raw [^1] text, or a definition nobody cites), and
+links that escape the repository root or start with ``/`` (they
+may resolve on the author's disk but break on GitHub, in a fork,
+or in a downloaded ZIP), and files that are not valid UTF-8
+(they render as replacement characters on GitHub and phones,
+and silently corrupt accented Italian text saved in a legacy
+encoding).
 
 Stdlib only, no network. Usage: python3 tools/check_kit.py [repo-root]
 Exit code 0 = all checks pass, 1 = problems found (printed one per line).
@@ -38,7 +45,7 @@ MIT_PHRASES = (
     "IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE",
 )
 PLACEHOLDER = re.compile(r"\b(TODO|FIXME|XXX)\b|Lorem ipsum", re.IGNORECASE)
-LINK = re.compile(r"(!?)\[([^\]]*)\]\(([^)]+)\)")
+LINK = re.compile(r"(!?)\[([^\]]*)\]\(([^)]*)\)")
 # Reference-style links: a definition line "[label]: target" plus usages
 # "[text][label]" or "[label][]". Footnotes "[^1]: ..." are not links.
 REF_DEF = re.compile(r"^ {0,3}\[([^\]^][^\]]*)\]:\s*(\S+)", re.MULTILINE)
@@ -132,8 +139,20 @@ def main() -> int:
                     f"LICENSE is not the standard MIT text: missing {phrase!r}")
 
     md_files = sorted(root.rglob("*.md"))
-    texts = {path: path.read_text(encoding="utf-8", errors="replace")
-             for path in md_files}
+    texts = {}
+    for path in md_files:
+        raw = path.read_bytes()
+        try:
+            texts[path] = raw.decode("utf-8")
+        except UnicodeDecodeError:
+            # A legacy-encoding file (e.g. Windows-1252 from an old
+            # editor) renders as replacement characters on GitHub.
+            # Report it, then keep checking the rest with replacement
+            # so one bad file does not hide other problems.
+            problems.append(
+                f"not valid UTF-8: {path.relative_to(root)} "
+                "(re-save the file as UTF-8)")
+            texts[path] = raw.decode("utf-8", errors="replace")
     anchors = {path.resolve(): anchors_of(text) for path, text in texts.items()}
     for path in md_files:
         text = texts[path]
@@ -171,6 +190,12 @@ def main() -> int:
 
         def check_target(target):
             target = target.strip()
+            if target in ("", "#"):
+                # [text]() and [text](#) render as links that go
+                # nowhere: the reader taps and nothing happens.
+                problems.append(
+                    f"empty link target in {path.relative_to(root)}")
+                return
             if target.startswith("<") and ">" in target:
                 target = target[1:target.index(">")]
             else:
@@ -179,7 +204,24 @@ def main() -> int:
             file_part = unquote(file_part)
             if file_part.startswith(("http://", "https://", "mailto:")):
                 return
+            if file_part.startswith("/"):
+                # /docs/x.md points at the domain root on GitHub, not
+                # at this repository, and breaks in forks and ZIPs.
+                problems.append(
+                    f"absolute-path link in {path.relative_to(root)}: "
+                    f"{file_part} (use a relative path)")
+                return
             dest = (path.parent / file_part) if file_part else path
+            if file_part:
+                # ../../outside.md can exist on the author's disk yet
+                # is not in the repository a reader downloads.
+                try:
+                    dest.resolve().relative_to(root.resolve())
+                except ValueError:
+                    problems.append(
+                        f"link escapes repository root in "
+                        f"{path.relative_to(root)}: {file_part}")
+                    return
             if not dest.exists():
                 problems.append(f"broken link in {path.relative_to(root)}: {file_part}")
             elif fragment and dest.suffix == ".md":
@@ -282,9 +324,11 @@ def main() -> int:
           "standard MIT license, internal links and anchors resolve, "
           "examples labelled, no orphan user-facing files, "
           "every document with one title and a clean heading outline, "
-          "every link and image labelled, table rows match their header, "
+          "every link and image labelled with a real target, "
+          "table rows match their header, "
           "no duplicate or unused reference-link definitions, "
-          "footnotes matched.")
+          "footnotes matched, no link escapes the repository, "
+          "every file valid UTF-8.")
     return 0
 
 

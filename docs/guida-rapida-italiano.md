@@ -17,6 +17,13 @@ Per studenti che lavorano da telefono Android o PC, senza software a pagamento.
    [`templates/it/checklist-consegna.md`](../templates/it/checklist-consegna.md):
    testo grande e leggibile sul telefono, contrasto alto, una immagine diversa per slide.
 
+## Cerchi lavoro?
+
+Usa [`templates/it/cv-e-ricerca-lavoro.md`](../templates/it/cv-e-ricerca-lavoro.md):
+CV con solo esperienza vera e registro candidature dove ogni annuncio
+si segna col link verificato, stipendio e vitto/alloggio solo se
+dichiarati, altrimenti `NOT DECLARED`.
+
 ## Regole semplici
 
 - Nessuna fonte, nessuna certezza.
@@ -30,3 +37,4 @@ Per studenti che lavorano da telefono Android o PC, senza software a pagamento.
 - [`examples/football-tactics-dossier.md`](../examples/football-tactics-dossier.md) — tattica calcistica
 - [`examples/battle-of-hogwarts-lore-dossier.md`](../examples/battle-of-hogwarts-lore-dossier.md) — lore
 - [`examples/metro-d6-battle-dossier.md`](../examples/metro-d6-battle-dossier.md) — analisi di una battaglia in un videogioco
+- [`examples/esempio-italiano-confronto-offerte-lavoro.md`](../examples/esempio-italiano-confronto-offerte-lavoro.md) — esempio compilato in italiano: due offerte di lavoro a confronto
