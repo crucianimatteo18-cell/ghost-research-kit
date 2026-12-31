@@ -19,7 +19,11 @@ may resolve on the author's disk but break on GitHub, in a fork,
 or in a downloaded ZIP), and files that are not valid UTF-8
 (they render as replacement characters on GitHub and phones,
 and silently corrupt accented Italian text saved in a legacy
-encoding).
+encoding), and external links over plain ``http://`` (a source link
+should be ``https://``: plain HTTP can be altered in transit, so
+the page a reader opens may not be the page the author cited;
+localhost is exempt for local previews; autolinks like
+``<http://example.com>`` count too, they render as links).
 
 Stdlib only, no network. Usage: python3 tools/check_kit.py [repo-root]
 Exit code 0 = all checks pass, 1 = problems found (printed one per line).
@@ -53,6 +57,8 @@ REF_USE = re.compile(r"!?\[[^\]]*\]\[([^\]]*)\]")
 # Footnotes: a definition "[^label]: note" plus usages "[^label]".
 FOOTNOTE_DEF = re.compile(r"^ {0,3}\[\^([^\]]+)\]:", re.MULTILINE)
 FOOTNOTE_USE = re.compile(r"\[\^([^\]]+)\](?!:)")
+# Autolinks "<https://example.com>" render as links without []() syntax.
+AUTOLINK = re.compile(r"<(https?://[^>\s]+)>")
 FENCED = re.compile(r"^```.*?^```", re.MULTILINE | re.DOTALL)
 INLINE_CODE = re.compile(r"`[^`]*`")
 HEADING = re.compile(r"^#{1,6}\s+(.*?)\s*#*\s*$", re.MULTILINE)
@@ -202,7 +208,16 @@ def main() -> int:
                 target = target.split(" ")[0]
             file_part, _, fragment = target.partition("#")
             file_part = unquote(file_part)
-            if file_part.startswith(("http://", "https://", "mailto:")):
+            if file_part.startswith("http://"):
+                host = file_part[len("http://"):].split("/")[0].split(":")[0]
+                if host not in ("localhost", "127.0.0.1"):
+                    # A cited source over plain HTTP can be altered in
+                    # transit: the reader may not see the cited page.
+                    problems.append(
+                        f"insecure http link in {path.relative_to(root)}: "
+                        f"{file_part} (use https://)")
+                return
+            if file_part.startswith(("https://", "mailto:")):
                 return
             if file_part.startswith("/"):
                 # /docs/x.md points at the domain root on GitHub, not
@@ -230,6 +245,12 @@ def main() -> int:
                         f"broken anchor in {path.relative_to(root)}: "
                         f"{file_part}#{fragment}")
 
+        # Autolinks bypass []() syntax, so scan for them separately,
+        # skipping the ones already covered as inline-link or
+        # reference-definition targets.
+        bare = REF_DEF.sub("", LINK.sub("", prose))
+        for target in AUTOLINK.findall(bare):
+            check_target(target)
         for bang, label, target in LINK.findall(prose):
             if not label.strip():
                 kind = "image without alt text" if bang else "link without text"
@@ -328,7 +349,7 @@ def main() -> int:
           "table rows match their header, "
           "no duplicate or unused reference-link definitions, "
           "footnotes matched, no link escapes the repository, "
-          "every file valid UTF-8.")
+          "every file valid UTF-8, external links over https.")
     return 0
 
 

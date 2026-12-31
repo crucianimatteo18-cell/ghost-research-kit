@@ -385,5 +385,37 @@ class CheckKitTests(unittest.TestCase):
             result = run(root)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+    def test_insecure_http_link_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            make_kit(root, "# Kit\n[source](http://example.com/page)\n")
+            result = run(root)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("insecure http link", result.stdout)
+
+    def test_https_and_localhost_links_pass(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            make_kit(root, "# Kit\n[source](https://example.com/page)\n"
+                           "[preview](http://localhost:8000/)\n")
+            result = run(root)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_insecure_http_autolink_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            make_kit(root, "# Kit\nSource: <http://example.com/page>\n")
+            result = run(root)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("insecure http link", result.stdout)
+
+    def test_https_autolink_passes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            make_kit(root, "# Kit\nSource: <https://example.com/page>\n"
+                           "Preview: <http://localhost:8000/>\n")
+            result = run(root)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
 if __name__ == "__main__":
     unittest.main()
