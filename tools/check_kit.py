@@ -23,13 +23,17 @@ encoding), and external links over plain ``http://`` (a source link
 should be ``https://``: plain HTTP can be altered in transit, so
 the page a reader opens may not be the page the author cited;
 localhost is exempt for local previews; autolinks like
-``<http://example.com>`` count too, they render as links).
+``<http://example.com>`` count too, they render as links), and
+raw HTML links/images (``<a href=...>`` / ``<img src=...>`` render
+exactly like Markdown links, so they must obey the same https,
+broken-link, link-text and alt-text rules instead of bypassing them).
 
 Stdlib only, no network. Usage: python3 tools/check_kit.py [repo-root]
 Exit code 0 = all checks pass, 1 = problems found (printed one per line).
 """
 import re
 import sys
+from html import unescape
 from urllib.parse import unquote
 from pathlib import Path
 
@@ -59,6 +63,22 @@ FOOTNOTE_DEF = re.compile(r"^ {0,3}\[\^([^\]]+)\]:", re.MULTILINE)
 FOOTNOTE_USE = re.compile(r"\[\^([^\]]+)\](?!:)")
 # Autolinks "<https://example.com>" render as links without []() syntax.
 AUTOLINK = re.compile(r"<(https?://[^>\s]+)>")
+# Raw HTML renders like Markdown on GitHub: <a href="...">text</a> and
+# <img src="..." alt="..."> must not bypass the link/image rules.
+HTML_LINK = re.compile(r"<a\b([^>]*)>(.*?)</a\s*>", re.IGNORECASE | re.DOTALL)
+HTML_IMG = re.compile(r"<img\b([^>]*?)/?>", re.IGNORECASE | re.DOTALL)
+HTML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
+HTML_TAG = re.compile(r"<[^>]+>")
+
+
+def html_attr(attrs: str, name: str):
+    """Value of an HTML attribute (double, single or unquoted), or None."""
+    match = re.search(
+        rf"\b{name}\s*=\s*(?:\"([^\"]*)\"|'([^']*)'|([^\s>]+))",
+        attrs, re.IGNORECASE)
+    if not match:
+        return None
+    return next(group for group in match.groups() if group is not None)
 FENCED = re.compile(r"^```.*?^```", re.MULTILINE | re.DOTALL)
 INLINE_CODE = re.compile(r"`[^`]*`")
 HEADING = re.compile(r"^#{1,6}\s+(.*?)\s*#*\s*$", re.MULTILINE)
@@ -194,7 +214,7 @@ def main() -> int:
         # is code ([`path.md`](path.md)) still has visible text.
         prose = INLINE_CODE.sub("code", FENCED.sub("", text))
 
-        def check_target(target):
+        def check_target(target, exact=False):
             target = target.strip()
             if target in ("", "#"):
                 # [text]() and [text](#) render as links that go
@@ -204,7 +224,9 @@ def main() -> int:
                 return
             if target.startswith("<") and ">" in target:
                 target = target[1:target.index(">")]
-            else:
+            elif not exact:
+                # Markdown allows a title after the target; an HTML
+                # href value is the whole target, spaces included.
                 target = target.split(" ")[0]
             file_part, _, fragment = target.partition("#")
             file_part = unquote(file_part)
@@ -256,6 +278,33 @@ def main() -> int:
                 kind = "image without alt text" if bang else "link without text"
                 problems.append(f"{kind} in {path.relative_to(root)}: {target}")
             check_target(target)
+        # Raw HTML links/images render exactly like Markdown ones, so
+        # they get the same checks; HTML comments render nothing and
+        # are ignored. An <a> without href is an anchor, not a link.
+        html_prose = HTML_COMMENT.sub("", prose)
+        for attrs, inner in HTML_LINK.findall(html_prose):
+            href = html_attr(attrs, "href")
+            if href is None:
+                continue
+            inner_text = HTML_TAG.sub("", inner).strip()
+            inner_img_alt = any(
+                (html_attr(img_attrs, "alt") or "").strip()
+                for img_attrs in HTML_IMG.findall(inner))
+            if not inner_text and not inner_img_alt:
+                problems.append(
+                    f"link without text in {path.relative_to(root)}: {href}")
+            check_target(unescape(href), exact=True)
+        for attrs in HTML_IMG.findall(html_prose):
+            src = html_attr(attrs, "src")
+            alt = html_attr(attrs, "alt")
+            if alt is None or not alt.strip():
+                problems.append(
+                    f"image without alt text in {path.relative_to(root)}: {src}")
+            if src is None:
+                problems.append(
+                    f"image without src in {path.relative_to(root)}")
+            else:
+                check_target(unescape(src), exact=True)
         # Reference definitions must resolve like inline links, and every
         # full/collapsed reference usage needs a matching definition
         # (labels match case-insensitively, whitespace collapsed).
@@ -349,7 +398,8 @@ def main() -> int:
           "table rows match their header, "
           "no duplicate or unused reference-link definitions, "
           "footnotes matched, no link escapes the repository, "
-          "every file valid UTF-8, external links over https.")
+          "every file valid UTF-8, external links over https, "
+          "raw HTML links and images checked like Markdown ones.")
     return 0
 
 

@@ -417,5 +417,42 @@ class CheckKitTests(unittest.TestCase):
             result = run(root)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+    def test_raw_html_links_are_checked(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            make_kit(root, "# Kit\n"
+                           '<a href="http://example.com/page">source</a>\n'
+                           '<a href="nope.md">missing</a>\n'
+                           '<a href="https://example.com"></a>\n')
+            result = run(root)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("insecure http link", result.stdout)
+            self.assertIn("broken link", result.stdout)
+            self.assertIn("link without text", result.stdout)
+
+    def test_raw_html_image_without_alt_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            make_kit(root, "# Kit\n"
+                           '<img src="https://example.com/x.png">\n'
+                           '<img src="https://example.com/y.png" alt="diagram">\n')
+            result = run(root)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("image without alt text", result.stdout)
+            self.assertNotIn("y.png", result.stdout)
+
+    def test_valid_raw_html_link_and_image_pass(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            make_kit(root, "# Kit\n"
+                           '<a href="other.md#part-two">other</a>\n'
+                           '<a href="https://example.com">site</a>\n'
+                           '<img src="https://example.com/x.png" alt="diagram">\n'
+                           '<!-- <a href="http://example.com/old">old</a> -->\n')
+            (root / "other.md").write_text("# Other\n\n## Part Two\n",
+                                           encoding="utf-8")
+            result = run(root)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
 if __name__ == "__main__":
     unittest.main()
